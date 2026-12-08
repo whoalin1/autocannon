@@ -116,6 +116,24 @@ test('tracker emits reqError with workers', { skip: !hasWorkerSupport }, (t, don
   })
 })
 
+test('tracker reqError preserves error details with workers', { skip: !hasWorkerSupport }, (t, done) => {
+  const server = helper.startSocketDestroyingServer()
+
+  const tracker = initJob({
+    url: 'http://localhost:' + server.address().port,
+    connections: 1,
+    duration: 5,
+    workers: 1,
+    excludeErrorStats: true
+  })
+
+  tracker.once('reqError', (err) => {
+    t.assert.strictEqual(typeof err.code, 'string', 'reqError should preserve the original error code')
+    tracker.stop()
+    done()
+  })
+})
+
 test('setupRequest and onResponse work with workers', { skip: !hasWorkerSupport }, (t, done) => {
   const server = http.createServer((req, res) => {
     // it's not easy to assert things within setupRequest and onResponse
